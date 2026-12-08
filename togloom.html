@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <title>Од барих (3 Амьтай)</title>
+  <style>
+    body { margin: 0; background: #1e293b; display: flex; justify-content: center; align-items: center; height: 100vh; color: white; font-family: sans-serif; }
+    canvas { background: #0f172a; border: 3px solid #38bdf8; border-radius: 10px; }
+  </style>
+</head>
+<body>
+
+<canvas id="game" width="400" height="500"></canvas>
+
+<script>
+  const canvas = document.getElementById("game");
+  const ctx = canvas.getContext("2d");
+
+  // 1. Тоглоомын үндсэн хувьсагчид
+  let playerX = 175;   // Сагсны байрлал
+  let score = 0;       // Оноо
+  let lives = 3;       // Амьны тоо (3 болголоо)
+  let items = [];      // Унах зүйлсийн жагсаалт
+
+  // 2. Хулгана хөдөлгөхөд сагс дагаж хөдөлнө
+  canvas.addEventListener("mousemove", function(e) {
+    playerX = e.offsetX - 25;
+  });
+
+  // 3. Тоглоомын үндсэн давталт
+  function update() {
+    ctx.clearRect(0, 0, 400, 500); // Дэлгэц цэвэрлэх
+
+    // Сагс зурах
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(playerX, 460, 50, 15);
+
+    // Шинэ од эсвэл бөмбөг үүсгэх
+    if (Math.random() < 0.03) {
+      items.push({
+        x: Math.random() * 370,
+        y: 0,
+        isBomb: Math.random() < 0.25
+      });
+    }
+
+    // Бүх унаж буй зүйлсийг FOR давталтаар шалгах
+    for (let i = 0; i < items.length; i++) {
+      let item = items[i];
+      item.y += 4;
+
+      // Дүрс зурах
+      ctx.fillStyle = item.isBomb ? "#ef4444" : "#facc15";
+      ctx.beginPath();
+      ctx.arc(item.x, item.y, 10, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Сагстай мөргөлдсөн эсэхийг шалгах
+      if (item.y > 450 && item.y < 475 && item.x > playerX && item.x < playerX + 50) {
+        if (item.isBomb) {
+          lives--;               // Бөмбөг оновол 1 амь хасна
+          items.splice(i, 1);    // Бөмбөгийг дэлгэцээс арилгана
+          i--;
+
+          // Амь 0 болсон эсэхийг шалгах
+          if (lives <= 0) {
+            alert("Тоглоом дууслаа! Таны оноо: " + score);
+            score = 0;
+            lives = 3;           // Амь болон оноог шинэчилнэ
+            items = [];
+            break;
+          }
+        } else {
+          score++;
+          items.splice(i, 1);    // Баригдсан одыг устгах
+          i--;
+        }
+      }
+    }
+
+    // Оноо болон Амийг дэлгэц дээр харуулах
+    ctx.fillStyle = "white";
+    ctx.font = "20px sans-serif";
+    ctx.fillText("Оноо: " + score, 15, 30);
+    ctx.fillText("Амь: " + "❤️".repeat(lives), 270, 30);
+
+    requestAnimationFrame(update);
+  }
+
+  update();
+</script>
+</body>
+</html>
